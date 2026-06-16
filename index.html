@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日常チェックリスト</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            max-width: 400px;
+            margin: 50px auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .item {
+            margin: 15px 0;
+            font-size: 1.2em;
+        }
+
+        label {
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <h1>日常チェックリスト</h1>
+
+    <div class="item">
+        <label>
+            <input type="checkbox" id="lockDoor">
+            鍵の施錠
+        </label>
+    </div>
+
+    <div class="item">
+        <label>
+            <input type="checkbox" id="lockWindow">
+            窓の施錠
+        </label>
+    </div>
+
+    <div class="item">
+        <label>
+            <input type="checkbox" id="lightOff">
+            部屋の消灯
+        </label>
+    </div>
+
+    <script>
+        const items = [
+            "lockDoor",
+            "lockWindow",
+            "lightOff"
+        ];
+
+        items.forEach(id => {
+            const checkbox = document.getElementById(id);
+
+            const saved = localStorage.getItem(id);
+            if (saved !== null) {
+                checkbox.checked = saved === "true";
+            }
+
+            checkbox.addEventListener("change", () => {
+                localStorage.setItem(id, checkbox.checked);
+            });
+        });
+    </script>
+</body>
+</html>
