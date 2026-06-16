@@ -1,74 +1,530 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>日常チェックリスト</title>
-    <style>
-        body {
-            font-family: sans-serif;
-            max-width: 400px;
-            margin: 50px auto;
-            padding: 20px;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>服薬記録アプリ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans JP"', '"Hiragino Sans"', '"Yu Gothic"', 'Meiryo', 'sans-serif']
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#1e3a8a'
+            }
+          },
+          boxShadow: {
+            soft: '0 20px 45px rgba(15, 23, 42, 0.08)'
+          }
         }
-
-        h1 {
-            text-align: center;
-        }
-
-        .item {
-            margin: 15px 0;
-            font-size: 1.2em;
-        }
-
-        label {
-            cursor: pointer;
-        }
-    </style>
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      background:
+        radial-gradient(circle at top left, rgba(59,130,246,0.12), transparent 28%),
+        linear-gradient(180deg, #f8fbff 0%, #f3f6fb 100%);
+    }
+    .calendar-scroll::-webkit-scrollbar { height: 8px; }
+    .calendar-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
 </head>
-<body>
-    <h1>日常チェックリスト</h1>
+<body class="min-h-screen font-sans text-slate-800">
+  <main class="mx-auto max-w-7xl px-3 py-4 sm:px-6 lg:px-8">
+    <a href="#mainContent" class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-brand-700">本文へ移動</a>
 
-    <div class="item">
-        <label>
-            <input type="checkbox" id="lockDoor">
-            鍵の施錠
-        </label>
+    <section class="mb-3 overflow-hidden rounded-[24px] border border-white/70 bg-white/85 p-4 shadow-soft backdrop-blur sm:mb-4 sm:rounded-[28px] sm:p-6">
+      <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <p class="mb-2 inline-flex items-center rounded-full bg-brand-50 px-3 py-1 text-[11px] font-bold tracking-wide text-brand-700 sm:text-xs">毎日の記録を見やすく管理</p>
+          <h1 class="text-xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">服薬記録アプリ</h1>
+          <p class="mt-2 max-w-2xl text-xs leading-5 text-slate-500 sm:text-base sm:leading-6">朝・昼・晩の服薬状況をカレンダーで確認しながら、チェック時刻を保存できます。すべて日本語表示で、記録はこのブラウザ内に保存されます。</p>
+        </div>
+        <div class="grid grid-cols-3 gap-2 rounded-2xl bg-slate-50 p-2 text-center text-[11px] text-slate-500 sm:min-w-[300px] sm:gap-3 sm:p-3 sm:text-xs">
+          <div class="rounded-2xl bg-white px-2 py-2 shadow-sm sm:px-3 sm:py-3">
+            <div class="font-bold text-slate-900">朝</div>
+            <div class="mt-1 text-[10px] sm:text-[11px]">起床後</div>
+          </div>
+          <div class="rounded-2xl bg-white px-2 py-2 shadow-sm sm:px-3 sm:py-3">
+            <div class="font-bold text-slate-900">昼</div>
+            <div class="mt-1 text-[10px] sm:text-[11px]">日中</div>
+          </div>
+          <div class="rounded-2xl bg-white px-2 py-2 shadow-sm sm:px-3 sm:py-3">
+            <div class="font-bold text-slate-900">晩</div>
+            <div class="mt-1 text-[10px] sm:text-[11px]">就寝前</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div id="mainContent" class="grid gap-3 xl:grid-cols-[minmax(0,1.8fr)_360px] xl:gap-4">
+      <section class="overflow-hidden rounded-[24px] border border-white/70 bg-white/90 p-3 shadow-soft backdrop-blur sm:rounded-[28px] sm:p-5" aria-labelledby="calendarTitle">
+        <div class="mb-3 flex flex-col gap-3 sm:mb-4 md:flex-row md:items-center md:justify-between">
+          <div>
+            <p class="text-[11px] font-bold tracking-wide text-slate-400 sm:text-xs">カレンダー表示</p>
+            <h2 id="calendarTitle" class="mt-1 text-lg font-extrabold text-slate-900 sm:text-xl">-</h2>
+          </div>
+          <div class="grid grid-cols-3 gap-2 sm:flex sm:flex-wrap">
+            <button type="button" id="prevMonthBtn" class="inline-flex min-h-10 items-center justify-center rounded-full border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 transition hover:border-brand-300 hover:text-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-100 sm:min-h-11 sm:px-4 sm:text-sm">前の月</button>
+            <button type="button" id="todayBtn" class="inline-flex min-h-10 items-center justify-center rounded-full bg-brand-600 px-3 text-xs font-bold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-100 sm:min-h-11 sm:px-4 sm:text-sm">今月</button>
+            <button type="button" id="nextMonthBtn" class="inline-flex min-h-10 items-center justify-center rounded-full border border-slate-200 bg-white px-3 text-xs font-bold text-slate-700 transition hover:border-brand-300 hover:text-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-100 sm:min-h-11 sm:px-4 sm:text-sm">次の月</button>
+          </div>
+        </div>
+
+        <div class="mb-3 rounded-2xl bg-slate-50 px-3 py-3 sm:hidden">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-[11px] font-bold tracking-wide text-slate-400">選択中の日付</p>
+              <p id="mobileSelectedDate" class="mt-1 text-sm font-bold text-slate-900">-</p>
+            </div>
+            <button type="button" id="openDetailBtn" class="inline-flex min-h-11 items-center justify-center rounded-full bg-brand-600 px-4 text-sm font-bold text-white shadow-sm transition hover:bg-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-100">入力する</button>
+          </div>
+        </div>
+
+        <div class="calendar-scroll overflow-x-auto">
+          <div class="min-w-[640px] sm:min-w-[760px]">
+            <div id="weekdayRow" class="mb-2 grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+            <div id="calendarGrid" class="grid grid-cols-7 gap-1.5 sm:gap-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="hidden rounded-[28px] border border-white/70 bg-white/90 p-5 shadow-soft backdrop-blur xl:sticky xl:top-5 xl:block xl:self-start" aria-labelledby="detailTitleDesktop">
+        <div class="mb-5 border-b border-slate-100 pb-4">
+          <p class="text-xs font-bold tracking-wide text-slate-400">選択中の日付</p>
+          <h2 id="detailTitleDesktop" class="mt-1 text-xl font-extrabold text-slate-900">-</h2>
+          <p id="detailSubDesktop" class="mt-2 text-sm leading-6 text-slate-500">-</p>
+        </div>
+        <div id="checksContainerDesktop" class="space-y-3"></div>
+        <div class="mt-5 rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">
+          <div class="flex items-center gap-2"><span class="text-slate-300">●</span><span>未服薬は薄い灰色表示</span></div>
+          <div class="mt-2 flex items-center gap-2"><span class="text-brand-700">●</span><span>服薬済みは青色太字表示</span></div>
+          <div class="mt-2 flex items-center gap-2"><span class="text-blue-600">●</span><span>土曜日は青系で表示</span></div>
+          <div class="mt-2 flex items-center gap-2"><span class="text-rose-600">●</span><span>日曜日と祝日は赤系で表示</span></div>
+        </div>
+        <div class="mt-4 rounded-2xl border border-brand-100 bg-brand-50/70 p-4 text-sm leading-6 text-slate-600">
+          記録はこのブラウザのローカルストレージに保存されます。同じブラウザを利用すれば、次回も状態を引き継いで確認できます。
+        </div>
+      </aside>
     </div>
+  </main>
 
-    <div class="item">
-        <label>
-            <input type="checkbox" id="lockWindow">
-            窓の施錠
-        </label>
+  <div id="detailModal" class="fixed inset-0 z-50 hidden xl:hidden" aria-hidden="true">
+    <div id="modalBackdrop" class="absolute inset-0 bg-slate-900/45 backdrop-blur-sm"></div>
+    <div class="absolute inset-x-0 bottom-0 max-h-[88vh] overflow-hidden rounded-t-[28px] bg-white shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-100 px-4 py-4">
+        <div>
+          <p class="text-[11px] font-bold tracking-wide text-slate-400">実績入力</p>
+          <h2 id="detailTitleModal" class="mt-1 text-base font-extrabold text-slate-900">-</h2>
+        </div>
+        <button type="button" id="closeDetailBtn" class="inline-flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 transition hover:border-brand-300 hover:text-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-100" aria-label="ポップアップを閉じる">
+          <span class="text-xl leading-none">×</span>
+        </button>
+      </div>
+      <div class="max-h-[calc(88vh-80px)] overflow-y-auto px-4 py-4">
+        <p id="detailSubModal" class="mb-4 text-sm leading-6 text-slate-500">-</p>
+        <div id="checksContainerModal" class="space-y-3"></div>
+        <div class="mt-4 rounded-2xl bg-slate-50 p-4 text-sm text-slate-500">
+          <div class="flex items-center gap-2"><span class="text-slate-300">●</span><span>未服薬は薄い灰色表示</span></div>
+          <div class="mt-2 flex items-center gap-2"><span class="text-brand-700">●</span><span>服薬済みは青色太字表示</span></div>
+          <div class="mt-2 flex items-center gap-2"><span class="text-blue-600">●</span><span>土曜日は青系で表示</span></div>
+          <div class="mt-2 flex items-center gap-2"><span class="text-rose-600">●</span><span>日曜日と祝日は赤系で表示</span></div>
+        </div>
+      </div>
     </div>
+  </div>
 
-    <div class="item">
-        <label>
-            <input type="checkbox" id="lightOff">
-            部屋の消灯
-        </label>
-    </div>
+  <script>
+    (() => {
+      const STORAGE_KEY = 'medication-tracker-v1';
+      const labels = ['朝', '昼', '晩'];
+      const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+      const calendarWeekdays = ['月', '火', '水', '木', '金', '土', '日'];
+      const holidayMap = {
+        '2026-01-01': '元日',
+        '2026-01-12': '成人の日',
+        '2026-02-11': '建国記念の日',
+        '2026-02-23': '天皇誕生日',
+        '2026-03-20': '春分の日',
+        '2026-04-29': '昭和の日',
+        '2026-05-03': '憲法記念日',
+        '2026-05-04': 'みどりの日',
+        '2026-05-05': 'こどもの日',
+        '2026-05-06': '振替休日',
+        '2026-07-20': '海の日',
+        '2026-08-11': '山の日',
+        '2026-09-21': '敬老の日',
+        '2026-09-22': '国民の休日',
+        '2026-09-23': '秋分の日',
+        '2026-10-12': 'スポーツの日',
+        '2026-11-03': '文化の日',
+        '2026-11-23': '勤労感謝の日'
+      };
 
-    <script>
-        const items = [
-            "lockDoor",
-            "lockWindow",
-            "lightOff"
+      const calendarTitle = document.getElementById('calendarTitle');
+      const calendarGrid = document.getElementById('calendarGrid');
+      const prevMonthBtn = document.getElementById('prevMonthBtn');
+      const nextMonthBtn = document.getElementById('nextMonthBtn');
+      const todayBtn = document.getElementById('todayBtn');
+      const mobileSelectedDate = document.getElementById('mobileSelectedDate');
+      const openDetailBtn = document.getElementById('openDetailBtn');
+      const detailModal = document.getElementById('detailModal');
+      const modalBackdrop = document.getElementById('modalBackdrop');
+      const closeDetailBtn = document.getElementById('closeDetailBtn');
+
+      const desktopView = {
+        title: document.getElementById('detailTitleDesktop'),
+        sub: document.getElementById('detailSubDesktop'),
+        checks: document.getElementById('checksContainerDesktop')
+      };
+      const modalView = {
+        title: document.getElementById('detailTitleModal'),
+        sub: document.getElementById('detailSubModal'),
+        checks: document.getElementById('checksContainerModal')
+      };
+
+      const today = new Date();
+      const todayKey = formatDateKey(today);
+      let selectedDateKey = todayKey;
+      let currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+      let records = loadRecords();
+      let lastFocusedElement = null;
+
+      function formatDateKey(date) {
+        const y = date.getFullYear();
+        const m = String(date.getMonth() + 1).padStart(2, '0');
+        const d = String(date.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseDateKey(dateKey) {
+        const [y, m, d] = dateKey.split('-').map(Number);
+        return new Date(y, m - 1, d);
+      }
+
+      function formatMonth(date) {
+        return `${date.getFullYear()}年${date.getMonth() + 1}月`;
+      }
+
+      function formatDateWithWeekday(dateKey) {
+        const date = parseDateKey(dateKey);
+        return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日（${weekdays[date.getDay()]}）`;
+      }
+
+      function createDefaultEntry() {
+        return {
+          朝: { checked: false, time: '' },
+          昼: { checked: false, time: '' },
+          晩: { checked: false, time: '' }
+        };
+      }
+
+      function ensureEntry(dateKey) {
+        if (!records[dateKey]) records[dateKey] = createDefaultEntry();
+        return records[dateKey];
+      }
+
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return {};
+          const parsed = JSON.parse(raw);
+          return parsed && typeof parsed === 'object' ? parsed : {};
+        } catch (error) {
+          return {};
+        }
+      }
+
+      function saveRecords() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      }
+
+      function currentTimeString() {
+        return new Date().toLocaleTimeString('ja-JP', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit'
+        });
+      }
+
+      function getHolidayName(dateKey) {
+        return holidayMap[dateKey] || '';
+      }
+
+      function isSunday(date) {
+        return date.getDay() === 0;
+      }
+
+      function isSaturday(date) {
+        return date.getDay() === 6;
+      }
+
+      function isMobileLayout() {
+        return window.innerWidth < 1280;
+      }
+
+      function createStatusLine(label, isChecked) {
+        const line = document.createElement('div');
+        line.className = [
+          'text-[10px] leading-4 transition sm:text-[13px] sm:leading-5',
+          isChecked ? 'font-extrabold text-brand-700' : 'font-medium text-slate-300'
+        ].join(' ');
+        line.textContent = label;
+        return line;
+      }
+
+      function createDayCell(date, month) {
+        const dateKey = formatDateKey(date);
+        const entry = ensureEntry(dateKey);
+        const isCurrentMonth = date.getMonth() === month;
+        const isSelected = dateKey === selectedDateKey;
+        const isToday = dateKey === todayKey;
+        const holidayName = getHolidayName(dateKey);
+        const sunday = isSunday(date);
+        const saturday = isSaturday(date);
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.dataset.dateKey = dateKey;
+        button.setAttribute('aria-label', `${formatDateWithWeekday(dateKey)}の服薬状況を表示`);
+
+        const classes = [
+          'min-h-[92px] rounded-[20px] border p-2 text-left transition duration-150 focus:outline-none focus:ring-4 focus:ring-brand-100 sm:min-h-[132px] sm:rounded-3xl sm:p-3',
+          'flex flex-col gap-1.5 bg-white shadow-sm hover:-translate-y-0.5 hover:shadow-md sm:gap-2'
         ];
 
-        items.forEach(id => {
-            const checkbox = document.getElementById(id);
+        if (isCurrentMonth) {
+          classes.push('border-slate-200');
+        } else {
+          classes.push('border-slate-100 bg-slate-50 text-slate-400');
+        }
+        if (saturday && isCurrentMonth) classes.push('bg-blue-50/70');
+        if ((sunday || holidayName) && isCurrentMonth) classes.push('bg-rose-50/80');
+        if (isToday) classes.push('bg-brand-50/60');
+        if (isSelected) classes.push('border-brand-400 ring-2 ring-brand-100 shadow-md');
 
-            const saved = localStorage.getItem(id);
-            if (saved !== null) {
-                checkbox.checked = saved === "true";
-            }
+        button.className = classes.join(' ');
 
-            checkbox.addEventListener("change", () => {
-                localStorage.setItem(id, checkbox.checked);
-            });
+        const head = document.createElement('div');
+        head.className = 'flex items-center justify-between gap-1.5 sm:gap-2';
+
+        const dayNumber = document.createElement('span');
+        let dayNumberTone = 'bg-slate-100 text-slate-700';
+        if (saturday && isCurrentMonth) dayNumberTone = 'bg-blue-100 text-blue-700';
+        if ((sunday || holidayName) && isCurrentMonth) dayNumberTone = 'bg-rose-100 text-rose-700';
+        dayNumber.className = [
+          'inline-flex h-7 w-7 items-center justify-center rounded-full text-xs font-extrabold sm:h-9 sm:w-9 sm:text-sm',
+          isToday ? 'bg-brand-600 text-white shadow-sm' : dayNumberTone
+        ].join(' ');
+        if (!isCurrentMonth && !isToday) dayNumber.className = 'inline-flex h-7 w-7 items-center justify-center rounded-full bg-white text-xs font-bold text-slate-400 sm:h-9 sm:w-9 sm:text-sm';
+        dayNumber.textContent = String(date.getDate());
+
+        const badge = document.createElement('span');
+        const badgeTone = holidayName || sunday ? 'bg-rose-100 text-rose-700' : saturday ? 'bg-blue-100 text-blue-700' : 'bg-slate-100 text-slate-500';
+        badge.className = `max-w-[52px] truncate rounded-full px-2 py-1 text-[9px] font-bold ${badgeTone} sm:max-w-none sm:text-[11px]`;
+        badge.textContent = holidayName || weekdays[date.getDay()];
+        badge.title = holidayName || weekdays[date.getDay()];
+
+        head.appendChild(dayNumber);
+        head.appendChild(badge);
+
+        const statusList = document.createElement('div');
+        statusList.className = 'mt-auto grid gap-0.5 sm:gap-1';
+        labels.forEach(label => statusList.appendChild(createStatusLine(label, entry[label].checked)));
+
+        button.appendChild(head);
+        button.appendChild(statusList);
+        button.addEventListener('click', () => {
+          selectedDateKey = dateKey;
+          renderAll();
+          if (isMobileLayout()) openModal(button);
         });
-    </script>
+
+        return button;
+      }
+
+      function renderWeekdayRow() {
+        const weekdayRow = document.getElementById('weekdayRow');
+        weekdayRow.innerHTML = '';
+        calendarWeekdays.forEach((day, index) => {
+          const cell = document.createElement('div');
+          const tone = index === 5 ? 'text-blue-600' : index === 6 ? 'text-rose-600' : 'text-slate-500';
+          cell.className = `rounded-2xl bg-slate-50 py-1.5 text-center text-[10px] font-bold tracking-wide ${tone} sm:py-2 sm:text-xs`;
+          cell.textContent = day;
+          weekdayRow.appendChild(cell);
+        });
+      }
+
+      function renderCalendar() {
+        calendarTitle.textContent = formatMonth(currentMonth);
+        calendarGrid.replaceChildren();
+        renderWeekdayRow();
+
+        const year = currentMonth.getFullYear();
+        const month = currentMonth.getMonth();
+        const firstDay = new Date(year, month, 1);
+        const startDay = new Date(firstDay);
+        const mondayBasedOffset = (firstDay.getDay() + 6) % 7;
+        startDay.setDate(firstDay.getDate() - mondayBasedOffset);
+
+        for (let i = 0; i < 42; i += 1) {
+          const cellDate = new Date(startDay);
+          cellDate.setDate(startDay.getDate() + i);
+          calendarGrid.appendChild(createDayCell(cellDate, month));
+        }
+      }
+
+      function createCheckItem(label, entry, target) {
+        const wrap = document.createElement('div');
+        wrap.className = [
+          'rounded-3xl border p-4 transition',
+          entry.checked ? 'border-brand-200 bg-brand-50/80 shadow-sm' : 'border-slate-200 bg-slate-50'
+        ].join(' ');
+
+        const row = document.createElement('div');
+        row.className = 'flex items-start gap-3';
+
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.checked = entry.checked;
+        input.className = 'mt-1 h-5 w-5 rounded border-slate-300 text-brand-600 focus:ring-brand-400';
+        input.setAttribute('aria-label', `${label}の服薬を記録`);
+
+        input.addEventListener('change', (event) => {
+          const targetEntry = ensureEntry(selectedDateKey);
+          if (event.target.checked) {
+            targetEntry[label] = { checked: true, time: currentTimeString() };
+          } else {
+            targetEntry[label] = { checked: false, time: '' };
+          }
+          saveRecords();
+          refreshSelectedCellState();
+          renderDetailView(desktopView, 'desktop');
+          renderDetailView(modalView, 'modal');
+          updateMobileSummary();
+          if (target === 'modal') openModal();
+        });
+
+        const textWrap = document.createElement('div');
+        textWrap.className = 'min-w-0 flex-1';
+
+        const title = document.createElement('div');
+        title.className = ['text-base font-bold', entry.checked ? 'text-brand-700' : 'text-slate-600'].join(' ');
+        title.textContent = `${label}の服薬`;
+
+        const sub = document.createElement('div');
+        sub.className = 'mt-1 text-sm leading-6 text-slate-500';
+        sub.textContent = entry.checked && entry.time ? `記録時刻：${entry.time}` : 'まだ記録されていません';
+
+        textWrap.appendChild(title);
+        textWrap.appendChild(sub);
+        row.appendChild(input);
+        row.appendChild(textWrap);
+        wrap.appendChild(row);
+        return wrap;
+      }
+
+      function refreshSelectedCellState() {
+        const selectedButton = calendarGrid.querySelector(`[data-date-key="${selectedDateKey}"]`);
+        if (!selectedButton) return;
+        const replacement = createDayCell(parseDateKey(selectedDateKey), currentMonth.getMonth());
+        selectedButton.replaceWith(replacement);
+      }
+
+      function refreshSelectedCellState() {
+        const selectedButton = calendarGrid.querySelector(`[data-date-key=\"${selectedDateKey}\"]`);
+        if (!selectedButton) return;
+        const replacement = createDayCell(parseDateKey(selectedDateKey), currentMonth.getMonth());
+        selectedButton.replaceWith(replacement);
+      }
+
+      function renderDetailView(view, targetName) {
+        const entry = ensureEntry(selectedDateKey);
+        const holidayName = getHolidayName(selectedDateKey);
+        view.title.textContent = formatDateWithWeekday(selectedDateKey);
+        view.sub.textContent = holidayName
+          ? `祝日：${holidayName}｜チェックを入れると、その時点の時刻を保存します。チェックを外すと時刻は削除されます。`
+          : 'チェックを入れると、その時点の時刻を保存します。チェックを外すと時刻は削除されます。';
+        view.checks.innerHTML = '';
+        labels.forEach(label => view.checks.appendChild(createCheckItem(label, entry[label], targetName)));
+      }
+
+      function updateMobileSummary() {
+        mobileSelectedDate.textContent = formatDateWithWeekday(selectedDateKey);
+      }
+
+      function openModal(focusSource) {
+        if (!isMobileLayout()) return;
+        if (focusSource) lastFocusedElement = focusSource;
+        detailModal.classList.remove('hidden');
+        detailModal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('overflow-hidden');
+        closeDetailBtn.focus();
+      }
+
+      function closeModal() {
+        detailModal.classList.add('hidden');
+        detailModal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('overflow-hidden');
+        if (lastFocusedElement && typeof lastFocusedElement.focus === 'function') lastFocusedElement.focus();
+      }
+
+      function renderAll() {
+        renderCalendar();
+        renderDetailView(desktopView, 'desktop');
+        renderDetailView(modalView, 'modal');
+        updateMobileSummary();
+      }
+
+      prevMonthBtn.addEventListener('click', () => {
+        currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() - 1, 1);
+        renderCalendar();
+      });
+
+      nextMonthBtn.addEventListener('click', () => {
+        currentMonth = new Date(currentMonth.getFullYear(), currentMonth.getMonth() + 1, 1);
+        renderCalendar();
+      });
+
+      todayBtn.addEventListener('click', () => {
+        currentMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        selectedDateKey = todayKey;
+        renderAll();
+      });
+
+      openDetailBtn.addEventListener('click', () => openModal(openDetailBtn));
+      closeDetailBtn.addEventListener('click', closeModal);
+      modalBackdrop.addEventListener('click', closeModal);
+
+      window.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !detailModal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (!isMobileLayout() && !detailModal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+
+      ensureEntry(todayKey);
+      renderAll();
+    })();
+  </script>
 </body>
 </html>
